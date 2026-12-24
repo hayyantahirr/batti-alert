@@ -11,21 +11,15 @@ export default function AppliancePicker({ onAddAppliance }) {
   const [mode, setMode] = useState("preset"); // "preset" | "custom"
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [selectedPresetId, setSelectedPresetId] = useState(
-    DEFAULT_APPLIANCES[0].id
-  );
+  const [selectedPresetId, setSelectedPresetId] = useState("");
 
-  // Shared editable values for preset or custom
+  // Editable values start empty until the user selects an option or switches to custom
   const [customName, setCustomName] = useState("");
   const [customCategory, setCustomCategory] = useState("Custom");
-  const [watts, setWatts] = useState(DEFAULT_APPLIANCES[0].watts);
-  const [quantity, setQuantity] = useState(1);
-  const [hoursPerDay, setHoursPerDay] = useState(
-    DEFAULT_APPLIANCES[0].hoursPerDay
-  );
-  const [daysPerMonth, setDaysPerMonth] = useState(
-    DEFAULT_APPLIANCES[0].daysPerMonth
-  );
+  const [watts, setWatts] = useState("");
+  const [quantity, setQuantity] = useState("");
+  const [hoursPerDay, setHoursPerDay] = useState("");
+  const [daysPerMonth, setDaysPerMonth] = useState("");
   const [error, setError] = useState("");
 
   const containerRef = useRef(null);
@@ -58,9 +52,7 @@ export default function AppliancePicker({ onAddAppliance }) {
   }, [query]);
 
   const selectedPreset = useMemo(
-    () =>
-      DEFAULT_APPLIANCES.find((a) => a.id === selectedPresetId) ||
-      DEFAULT_APPLIANCES[0],
+    () => DEFAULT_APPLIANCES.find((a) => a.id === selectedPresetId) || null,
     [selectedPresetId]
   );
 
@@ -74,9 +66,9 @@ export default function AppliancePicker({ onAddAppliance }) {
   function handleSelectPreset(appliance) {
     setSelectedPresetId(appliance.id);
     setWatts(appliance.watts);
-    setHoursPerDay(appliance.hoursPerDay);
-    setDaysPerMonth(appliance.daysPerMonth);
-    setQuantity(1);
+    setHoursPerDay("");
+    setDaysPerMonth("");
+    setQuantity("");
     setDropdownOpen(false);
     setQuery("");
     setError("");
@@ -88,40 +80,55 @@ export default function AppliancePicker({ onAddAppliance }) {
     if (nextMode === "custom") {
       setCustomName("");
       setCustomCategory("Custom");
-      setWatts(100);
-      setQuantity(1);
-      setHoursPerDay(4);
-      setDaysPerMonth(30);
-    } else {
+      setWatts("");
+      setQuantity("");
+      setHoursPerDay("");
+      setDaysPerMonth("");
+    } else if (selectedPreset) {
       handleSelectPreset(selectedPreset);
+    } else {
+      setWatts("");
+      setQuantity("");
+      setHoursPerDay("");
+      setDaysPerMonth("");
     }
   }
 
   function handleSubmit(e) {
     e.preventDefault();
+
+    if (mode === "preset" && !selectedPreset) {
+      setError("Please select an appliance from the dropdown.");
+      return;
+    }
+
     const finalName =
       mode === "custom" ? customName.trim() : selectedPreset.name;
     const finalCategory =
       mode === "custom" ? customCategory : selectedPreset.category;
 
-    if (!finalName) {
-      setError("Please enter a name for your custom appliance.");
+    const missing = [];
+    if (!finalName) missing.push("Appliance Name");
+    if (watts === "" || Number(watts) <= 0) missing.push("Power (Watts)");
+    if (quantity === "" || Number(quantity) <= 0) missing.push("Quantity");
+    if (hoursPerDay === "" || Number(hoursPerDay) <= 0) {
+      missing.push("Hours / Day");
+    }
+    if (daysPerMonth === "" || Number(daysPerMonth) <= 0) {
+      missing.push("Days / Month");
+    }
+
+    if (missing.length > 0) {
+      setError(`Please fill in all required fields: ${missing.join(", ")}.`);
       return;
     }
-    if (Number(watts) <= 0) {
-      setError("Power rating (Watts) must be greater than 0.");
+
+    if (Number(hoursPerDay) > 24) {
+      setError("Hours per day cannot be more than 24.");
       return;
     }
-    if (Number(quantity) <= 0) {
-      setError("Quantity must be at least 1.");
-      return;
-    }
-    if (Number(hoursPerDay) <= 0 || Number(hoursPerDay) > 24) {
-      setError("Hours per day must be between 0.1 and 24.");
-      return;
-    }
-    if (Number(daysPerMonth) <= 0 || Number(daysPerMonth) > 31) {
-      setError("Days per month must be between 1 and 31.");
+    if (Number(daysPerMonth) > 31) {
+      setError("Days per month cannot be more than 31.");
       return;
     }
 
@@ -139,6 +146,16 @@ export default function AppliancePicker({ onAddAppliance }) {
     setError("");
     if (mode === "custom") {
       setCustomName("");
+      setWatts("");
+      setQuantity("");
+      setHoursPerDay("");
+      setDaysPerMonth("");
+    } else {
+      setSelectedPresetId("");
+      setWatts("");
+      setQuantity("");
+      setHoursPerDay("");
+      setDaysPerMonth("");
     }
   }
 
@@ -196,16 +213,20 @@ export default function AppliancePicker({ onAddAppliance }) {
               aria-haspopup="listbox"
               className="flex w-full items-center justify-between gap-3 rounded-2xl border-2 border-yellow-300 bg-white px-4 py-3 text-left shadow-sm transition-all hover:border-yellow-400 focus:border-yellow-500 focus:outline-none focus:ring-4 focus:ring-yellow-200/60"
             >
-              <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-zinc-950 sm:text-base">
-                  {selectedPreset.name}
-                </p>
-                <p className="truncate text-xs text-zinc-500">
-                  {selectedPreset.category} · Default {selectedPreset.watts}W ·{" "}
-                  {selectedPreset.hoursPerDay} hrs/day ·{" "}
-                  {selectedPreset.daysPerMonth} days/mo
-                </p>
-              </div>
+              {selectedPreset ? (
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold text-zinc-950 sm:text-base">
+                    {selectedPreset.name}
+                  </p>
+                  <p className="truncate text-xs text-zinc-500">
+                    {selectedPreset.category} · Default {selectedPreset.watts}W
+                  </p>
+                </div>
+              ) : (
+                <span className="text-sm font-semibold text-zinc-500 sm:text-base">
+                  Select an option
+                </span>
+              )}
               <svg
                 className={`h-5 w-5 shrink-0 text-zinc-700 transition-transform duration-200 ${
                   dropdownOpen ? "rotate-180" : ""
@@ -256,7 +277,7 @@ export default function AppliancePicker({ onAddAppliance }) {
                     </li>
                   ) : (
                     filteredAppliances.map((item) => {
-                      const active = item.id === selectedPreset.id;
+                      const active = selectedPreset?.id === item.id;
                       return (
                         <li key={item.id}>
                           <button
@@ -356,9 +377,10 @@ export default function AppliancePicker({ onAddAppliance }) {
             type="number"
             min="1"
             step="1"
+            placeholder="e.g. 75"
             value={watts}
             onChange={(e) => setWatts(e.target.value)}
-            className="w-full rounded-xl border border-yellow-300 bg-white px-3 py-2 text-sm font-bold text-zinc-950 focus:border-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-200"
+            className="w-full rounded-xl border border-yellow-300 bg-white px-3 py-2 text-sm font-bold text-zinc-950 placeholder:font-normal placeholder:text-zinc-400 focus:border-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-200"
           />
         </div>
         <div>
@@ -373,9 +395,10 @@ export default function AppliancePicker({ onAddAppliance }) {
             type="number"
             min="1"
             step="1"
+            placeholder="e.g. 1"
             value={quantity}
             onChange={(e) => setQuantity(e.target.value)}
-            className="w-full rounded-xl border border-yellow-300 bg-white px-3 py-2 text-sm font-bold text-zinc-950 focus:border-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-200"
+            className="w-full rounded-xl border border-yellow-300 bg-white px-3 py-2 text-sm font-bold text-zinc-950 placeholder:font-normal placeholder:text-zinc-400 focus:border-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-200"
           />
         </div>
         <div>
@@ -391,9 +414,10 @@ export default function AppliancePicker({ onAddAppliance }) {
             min="0.1"
             max="24"
             step="0.1"
+            placeholder="e.g. 6"
             value={hoursPerDay}
             onChange={(e) => setHoursPerDay(e.target.value)}
-            className="w-full rounded-xl border border-yellow-300 bg-white px-3 py-2 text-sm font-bold text-zinc-950 focus:border-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-200"
+            className="w-full rounded-xl border border-yellow-300 bg-white px-3 py-2 text-sm font-bold text-zinc-950 placeholder:font-normal placeholder:text-zinc-400 focus:border-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-200"
           />
         </div>
         <div>
@@ -409,15 +433,18 @@ export default function AppliancePicker({ onAddAppliance }) {
             min="1"
             max="31"
             step="1"
+            placeholder="e.g. 30"
             value={daysPerMonth}
             onChange={(e) => setDaysPerMonth(e.target.value)}
-            className="w-full rounded-xl border border-yellow-300 bg-white px-3 py-2 text-sm font-bold text-zinc-950 focus:border-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-200"
+            className="w-full rounded-xl border border-yellow-300 bg-white px-3 py-2 text-sm font-bold text-zinc-950 placeholder:font-normal placeholder:text-zinc-400 focus:border-yellow-500 focus:outline-none focus:ring-2 focus:ring-yellow-200"
           />
         </div>
       </div>
 
       {error && (
-        <p className="mt-3 text-xs font-semibold text-red-600">{error}</p>
+        <p className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+          {error}
+        </p>
       )}
 
       {/* Preview + Submit Row */}

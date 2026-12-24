@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  INITIAL_STARTER_ITEMS,
   calculateBillBreakdown,
   calculateUnits,
 } from "@/dataset/bill/appliances";
@@ -10,19 +9,34 @@ import AppliancePicker from "./AppliancePicker";
 import ApplianceList from "./ApplianceList";
 import BillSummary from "./BillSummary";
 
-const BILL_STORAGE_KEY = "batti-alert-bill-appliances";
+const APPLIANCES_STORAGE_KEY = "batti-alert-bill-appliances";
+const BILL_ESTIMATE_STORAGE_KEY = "batti-alert-bill-estimate";
 
 export default function BillCalculator() {
-  const [items, setItems] = useState(INITIAL_STARTER_ITEMS);
+  const [items, setItems] = useState([]);
+  const [isProtected, setIsProtected] = useState(false);
+  const [isFiler, setIsFiler] = useState(true);
   const [hydrated, setHydrated] = useState(false);
 
+  // Restore saved appliances & bill preferences from localStorage
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(BILL_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          setItems(parsed);
+      const savedItems = window.localStorage.getItem(APPLIANCES_STORAGE_KEY);
+      if (savedItems) {
+        const parsedItems = JSON.parse(savedItems);
+        if (Array.isArray(parsedItems)) {
+          setItems(parsedItems);
+        }
+      }
+
+      const savedBill = window.localStorage.getItem(BILL_ESTIMATE_STORAGE_KEY);
+      if (savedBill) {
+        const parsedBill = JSON.parse(savedBill);
+        if (typeof parsedBill?.isProtected === "boolean") {
+          setIsProtected(parsedBill.isProtected);
+        }
+        if (typeof parsedBill?.isFiler === "boolean") {
+          setIsFiler(parsedBill.isFiler);
         }
       }
     } catch {
@@ -32,24 +46,33 @@ export default function BillCalculator() {
     }
   }, []);
 
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      window.localStorage.setItem(BILL_STORAGE_KEY, JSON.stringify(items));
-    } catch {
-      // Ignore storage errors
-    }
-  }, [items, hydrated]);
-
   const totalUnits = useMemo(
     () => items.reduce((sum, item) => sum + calculateUnits(item), 0),
     [items]
   );
 
   const breakdown = useMemo(
-    () => calculateBillBreakdown(totalUnits),
-    [totalUnits]
+    () => calculateBillBreakdown(totalUnits, { isProtected, isFiler }),
+    [totalUnits, isProtected, isFiler]
   );
+
+  // Persist both appliance selection and calculated bill estimate to localStorage
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(APPLIANCES_STORAGE_KEY, JSON.stringify(items));
+      window.localStorage.setItem(
+        BILL_ESTIMATE_STORAGE_KEY,
+        JSON.stringify({
+          ...breakdown,
+          isProtected,
+          isFiler,
+        })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, [items, breakdown, isProtected, isFiler, hydrated]);
 
   function handleAddAppliance(newItem) {
     setItems((prev) => [newItem, ...prev]);
@@ -82,9 +105,9 @@ export default function BillCalculator() {
           Estimate your electricity bill
         </h1>
         <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 sm:text-base">
-          Choose from common appliances or add your own custom appliance with
-          power rating, daily hours, and days used to calculate your estimated
-          monthly bill.
+          Select your appliances or add custom ones to calculate your estimated
+          monthly bill using K-Electric / NEPRA Tariff A-1 residential slabs,
+          surcharges, and taxes.
         </p>
       </div>
 
@@ -102,7 +125,14 @@ export default function BillCalculator() {
         </div>
 
         <div className="lg:col-span-5 xl:col-span-4">
-          <BillSummary items={items} breakdown={breakdown} />
+          <BillSummary
+            items={items}
+            breakdown={breakdown}
+            isProtected={isProtected}
+            onToggleProtected={() => setIsProtected((prev) => !prev)}
+            isFiler={isFiler}
+            onToggleFiler={() => setIsFiler((prev) => !prev)}
+          />
         </div>
       </div>
     </div>
