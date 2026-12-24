@@ -1,11 +1,13 @@
 // Dummy load-shedding timings for Karachi areas.
+// activeDays defines which days of the week have scheduled load shedding.
 // startHour / endHour use 24-hour format (e.g., 14 = 2:00 PM, 16 = 4:00 PM) for the visual day timeline.
 
 export const LOAD_SHEDDING_SCHEDULE = {
   "north-nazimabad-block-1": {
     category: "Medium Loss",
     totalHoursPerDay: "4 hrs",
-    days: "Monday – Sunday",
+    activeDays: ["Monday", "Wednesday", "Friday"],
+    daysLabel: "Mon, Wed & Fri",
     slots: [
       {
         label: "Afternoon Window",
@@ -30,7 +32,8 @@ export const LOAD_SHEDDING_SCHEDULE = {
   "north-nazimabad-block-2": {
     category: "Medium Loss",
     totalHoursPerDay: "4 hrs",
-    days: "Monday – Sunday",
+    activeDays: ["Tuesday", "Thursday", "Saturday"],
+    daysLabel: "Tue, Thu & Sat",
     slots: [
       {
         label: "Midday Window",
@@ -55,7 +58,8 @@ export const LOAD_SHEDDING_SCHEDULE = {
   "north-nazimabad-block-3": {
     category: "High Loss",
     totalHoursPerDay: "6 hrs",
-    days: "Monday – Sunday",
+    activeDays: ["Monday", "Tuesday", "Thursday", "Saturday"],
+    daysLabel: "Mon, Tue, Thu & Sat",
     slots: [
       {
         label: "Morning Window",
@@ -88,7 +92,8 @@ export const LOAD_SHEDDING_SCHEDULE = {
   "north-nazimabad-block-h": {
     category: "Low Loss",
     totalHoursPerDay: "2 hrs",
-    days: "Monday – Sunday",
+    activeDays: ["Wednesday", "Saturday"],
+    daysLabel: "Wed & Sat",
     slots: [
       {
         label: "Afternoon Window",
@@ -105,7 +110,8 @@ export const LOAD_SHEDDING_SCHEDULE = {
   "gulshan-e-iqbal-block-4": {
     category: "Medium Loss",
     totalHoursPerDay: "4 hrs",
-    days: "Monday – Sunday",
+    activeDays: ["Monday", "Wednesday", "Friday"],
+    daysLabel: "Mon, Wed & Fri",
     slots: [
       {
         label: "Midday Window",
@@ -130,7 +136,8 @@ export const LOAD_SHEDDING_SCHEDULE = {
   "gulshan-e-iqbal-block-7": {
     category: "Low Loss",
     totalHoursPerDay: "2 hrs",
-    days: "Monday – Sunday",
+    activeDays: ["Tuesday", "Friday"],
+    daysLabel: "Tue & Fri",
     slots: [
       {
         label: "Morning Window",
@@ -147,7 +154,8 @@ export const LOAD_SHEDDING_SCHEDULE = {
   "gulshan-e-iqbal-block-13d": {
     category: "High Loss",
     totalHoursPerDay: "6 hrs",
-    days: "Monday – Sunday",
+    activeDays: ["Monday", "Wednesday", "Thursday", "Sunday"],
+    daysLabel: "Mon, Wed, Thu & Sun",
     slots: [
       {
         label: "Morning Window",
@@ -180,7 +188,8 @@ export const LOAD_SHEDDING_SCHEDULE = {
   "gulistan-e-jauhar-block-12": {
     category: "High Loss",
     totalHoursPerDay: "6 hrs",
-    days: "Monday – Sunday",
+    activeDays: ["Monday", "Tuesday", "Friday", "Saturday"],
+    daysLabel: "Mon, Tue, Fri & Sat",
     slots: [
       {
         label: "Morning Window",
@@ -213,7 +222,8 @@ export const LOAD_SHEDDING_SCHEDULE = {
   "gulistan-e-jauhar-block-15": {
     category: "Medium Loss",
     totalHoursPerDay: "4 hrs",
-    days: "Monday – Sunday",
+    activeDays: ["Tuesday", "Thursday", "Sunday"],
+    daysLabel: "Tue, Thu & Sun",
     slots: [
       {
         label: "Afternoon Window",
@@ -238,7 +248,8 @@ export const LOAD_SHEDDING_SCHEDULE = {
   "fb-area-block-10": {
     category: "Medium Loss",
     totalHoursPerDay: "4 hrs",
-    days: "Monday – Sunday",
+    activeDays: ["Monday", "Thursday", "Saturday"],
+    daysLabel: "Mon, Thu & Sat",
     slots: [
       {
         label: "Afternoon Window",
@@ -263,7 +274,8 @@ export const LOAD_SHEDDING_SCHEDULE = {
   "fb-area-block-16": {
     category: "Low Loss",
     totalHoursPerDay: "2 hrs",
-    days: "Monday – Sunday",
+    activeDays: ["Wednesday", "Sunday"],
+    daysLabel: "Wed & Sun",
     slots: [
       {
         label: "Midday Window",
@@ -280,7 +292,8 @@ export const LOAD_SHEDDING_SCHEDULE = {
   "pechs-block-2": {
     category: "Low Loss",
     totalHoursPerDay: "2 hrs",
-    days: "Monday – Sunday",
+    activeDays: ["Tuesday", "Friday"],
+    daysLabel: "Tue & Fri",
     slots: [
       {
         label: "Afternoon Window",
@@ -297,7 +310,8 @@ export const LOAD_SHEDDING_SCHEDULE = {
   "pechs-block-6": {
     category: "Exempt / Minimal",
     totalHoursPerDay: "1 hr",
-    days: "Monday – Friday (Maintenance)",
+    activeDays: ["Wednesday"],
+    daysLabel: "Wed only (Maintenance)",
     slots: [
       {
         label: "Morning Maintenance",
@@ -314,7 +328,8 @@ export const LOAD_SHEDDING_SCHEDULE = {
   "clifton-block-5": {
     category: "Exempt / Minimal",
     totalHoursPerDay: "1 hr",
-    days: "Tuesdays & Fridays (Routine)",
+    activeDays: ["Tuesday", "Friday"],
+    daysLabel: "Tue & Fri (Routine)",
     slots: [
       {
         label: "Late Morning Check",
@@ -331,7 +346,8 @@ export const LOAD_SHEDDING_SCHEDULE = {
   "dha-phase-6": {
     category: "Exempt / Minimal",
     totalHoursPerDay: "0 – 1 hr",
-    days: "As per maintenance notice",
+    activeDays: ["Thursday"],
+    daysLabel: "Thu only (Routine notice)",
     slots: [
       {
         label: "Routine Feeder Slot",
@@ -348,7 +364,8 @@ export const LOAD_SHEDDING_SCHEDULE = {
   "malir-cantt": {
     category: "Low Loss",
     totalHoursPerDay: "2 hrs",
-    days: "Monday – Sunday",
+    activeDays: ["Monday", "Thursday"],
+    daysLabel: "Mon & Thu",
     slots: [
       {
         label: "Afternoon Window",
@@ -365,7 +382,8 @@ export const LOAD_SHEDDING_SCHEDULE = {
   "korangi-crossing": {
     category: "High Loss",
     totalHoursPerDay: "6 hrs",
-    days: "Monday – Sunday",
+    activeDays: ["Monday", "Tuesday", "Wednesday", "Friday", "Saturday"],
+    daysLabel: "Mon, Tue, Wed, Fri & Sat",
     slots: [
       {
         label: "Morning Window",
@@ -398,7 +416,8 @@ export const LOAD_SHEDDING_SCHEDULE = {
   "saddar-town": {
     category: "Medium Loss",
     totalHoursPerDay: "3 hrs",
-    days: "Monday – Sunday",
+    activeDays: ["Monday", "Wednesday", "Saturday"],
+    daysLabel: "Mon, Wed & Sat",
     slots: [
       {
         label: "Midday Window",
