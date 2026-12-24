@@ -18,6 +18,10 @@ const BILL_ANALYSIS_PROMPT = `You are BattiAlert AI, an expert electricity bill 
 Carefully examine the uploaded image of the FRONT SIDE of the bill.
 Extract visible details accurately—never invent numbers that are not visible on the bill (use "Not visible" if unreadable or missing).
 
+IMPORTANT LANGUAGE RULE:
+Write ALL human-readable remarks, explanations, notes, reasons, and tips in simple, friendly, natural **Roman Urdu** (Urdu written in English/Latin alphabet — e.g. "Aapka bill is mahine zyada aaya hai kyunki units 300 se upar chale gaye hain aur fuel adjustment charge bhi shamil hai."). Keep technical abbreviations like kWh, PKR, GST, FCA, QTA, AC, LED as-is so it is easy to understand.
+Keep field labels ("label"), enum values ("billLevel", "impact"), and extracted numeric values clean and readable.
+
 Return ONLY a valid JSON object matching this exact schema (no markdown code fences, no extra text):
 {
   "isElectricityBill": true,
@@ -28,29 +32,29 @@ Return ONLY a valid JSON object matching this exact schema (no markdown code fen
   "dueDate": "Due date or Not visible",
   "consumerCategory": "Tariff/category if visible (e.g. Residential A-1) or Not visible",
   "billLevel": "high | normal | low | unknown",
-  "levelSummary": "Clear 1-2 sentence explanation of whether this bill appears high, normal, or low and the biggest reason visible on the bill.",
+  "levelSummary": "Clear 1-2 sentence explanation in Roman Urdu of whether this bill is high, normal, or low and the biggest reason visible on the bill.",
   "keyFindings": [
     {
       "label": "Short label (e.g. GST / Taxes, Fuel Adjustment, Arrears, Slab, Previous Month Comparison, Peak Units)",
       "value": "Exact visible value",
-      "note": "Brief context on how this affected the bill"
+      "note": "Brief context in Roman Urdu on how this affected the bill"
     }
   ],
   "whyHighOrLow": [
-    "Specific reason #1 grounded in the bill image",
-    "Specific reason #2 grounded in the bill image"
+    "Specific reason #1 in Roman Urdu grounded in the bill image",
+    "Specific reason #2 in Roman Urdu grounded in the bill image"
   ],
   "reductionTips": [
     {
-      "title": "Actionable short title",
+      "title": "Actionable short title in Roman Urdu",
       "impact": "High | Medium | Quick Win",
-      "description": "Practical advice tailored to what you saw on the bill"
+      "description": "Practical advice in Roman Urdu tailored to what you saw on the bill"
     }
   ],
-  "imageQualityNote": "Empty string if clear, otherwise briefly mention any blurry or cut-off area."
+  "imageQualityNote": "Empty string if clear, otherwise briefly mention in Roman Urdu any blurry or cut-off area."
 }
 
-If the uploaded image is NOT an electricity bill, set "isElectricityBill": false, "billLevel": "unknown", explain politely in "levelSummary" what seems to be in the image, and keep arrays empty.`;
+If the uploaded image is NOT an electricity bill, set "isElectricityBill": false, "billLevel": "unknown", explain politely in Roman Urdu inside "levelSummary" what seems to be in the image, and keep arrays empty.`;
 
 async function callGeminiGenerate({ apiKey, model, mimeType, base64Data }) {
   return fetch(`${GEMINI_BASE_URL}/models/${model}:generateContent`, {

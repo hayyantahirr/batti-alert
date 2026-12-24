@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 import BillImageInput from "./BillImageInput";
 import BillAnalysisResult from "./BillAnalysisResult";
+import BillComparisonCard from "./BillComparisonCard";
+
+const BILL_ESTIMATE_STORAGE_KEY = "batti-alert-bill-estimate";
+const APPLIANCES_STORAGE_KEY = "batti-alert-bill-appliances";
 
 export default function BillScanner() {
   const [imageFile, setImageFile] = useState(null);
@@ -11,6 +15,40 @@ export default function BillScanner() {
   const [analysis, setAnalysis] = useState(null);
   const [modelUsed, setModelUsed] = useState("");
   const [error, setError] = useState("");
+
+  // Saved Bill Estimator data from /bill
+  const [estimatedBill, setEstimatedBill] = useState(null);
+  const [savedAppliances, setSavedAppliances] = useState([]);
+  const [isComparing, setIsComparing] = useState(false);
+  const [comparisonData, setComparisonData] = useState(null);
+  const [compareError, setCompareError] = useState("");
+
+  function loadSavedEstimate() {
+    try {
+      const est = window.localStorage.getItem(BILL_ESTIMATE_STORAGE_KEY);
+      if (est) {
+        const parsedEst = JSON.parse(est);
+        setEstimatedBill(parsedEst);
+      } else {
+        setEstimatedBill(null);
+      }
+
+      const items = window.localStorage.getItem(APPLIANCES_STORAGE_KEY);
+      if (items) {
+        const parsedItems = JSON.parse(items);
+        setSavedAppliances(Array.isArray(parsedItems) ? parsedItems : []);
+      } else {
+        setSavedAppliances([]);
+      }
+    } catch {
+      setEstimatedBill(null);
+      setSavedAppliances([]);
+    }
+  }
+
+  useEffect(() => {
+    loadSavedEstimate();
+  }, []);
 
   // Clean up object URLs to avoid memory leaks
   useEffect(() => {
@@ -24,6 +62,8 @@ export default function BillScanner() {
     setImageFile(file);
     setPreviewUrl(URL.createObjectURL(file));
     setAnalysis(null);
+    setComparisonData(null);
+    setCompareError("");
     setError("");
   }
 
@@ -33,6 +73,8 @@ export default function BillScanner() {
     setPreviewUrl("");
     setAnalysis(null);
     setModelUsed("");
+    setComparisonData(null);
+    setCompareError("");
     setError("");
   }
 
@@ -45,6 +87,8 @@ export default function BillScanner() {
     setIsAnalyzing(true);
     setError("");
     setAnalysis(null);
+    setComparisonData(null);
+    setCompareError("");
 
     try {
       const formData = new FormData();
@@ -59,20 +103,83 @@ export default function BillScanner() {
 
       if (!response.ok) {
         setError(
-          data?.error ||
-            "Could not analyze the bill image. Please try again."
+          data?.error || "Could not analyze the bill image. Please try again."
         );
         return;
       }
 
       setAnalysis(data.analysis);
       setModelUsed(data.model || "");
+      loadSavedEstimate();
     } catch {
       setError(
         "Network error while contacting Gemini AI. Please check your connection and try again."
       );
     } finally {
       setIsAnalyzing(false);
+    }
+  }
+
+  async function handleCompare() {
+    loadSavedEstimate();
+
+    if (!analysis || !analysis.isElectricityBill) {
+      setCompareError("Pehle apna electricity bill scan karein.");
+      return;
+    }
+
+    let latestEstimate = estimatedBill;
+    let latestAppliances = savedAppliances;
+
+    try {
+      const est = window.localStorage.getItem(BILL_ESTIMATE_STORAGE_KEY);
+      if (est) latestEstimate = JSON.parse(est);
+      const items = window.localStorage.getItem(APPLIANCES_STORAGE_KEY);
+      if (items) {
+        const parsed = JSON.parse(items);
+        if (Array.isArray(parsed)) latestAppliances = parsed;
+      }
+    } catch {
+      // Fallback to state values
+    }
+
+    if (!latestEstimate || Number(latestEstimate.totalBill) <= 0) {
+      setCompareError(
+        "Bill Estimator page par koi saved estimate nahi mila. Pehle wahan appliances add karein."
+      );
+      return;
+    }
+
+    setIsComparing(true);
+    setCompareError("");
+
+    try {
+      const response = await fetch("/api/compare-bill", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          scannedBill: analysis,
+          estimatedBill: latestEstimate,
+          appliances: latestAppliances,
+        }),
+      });
+
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        setCompareError(
+          data?.error || "Comparison nahi ho saka. Dobara try karein."
+        );
+        return;
+      }
+
+      setComparisonData(data);
+    } catch {
+      setCompareError(
+        "Network error: Gemini AI se comparison nahi ho saka. Dobara koshish karein."
+      );
+    } finally {
+      setIsComparing(false);
     }
   }
 
@@ -85,15 +192,15 @@ export default function BillScanner() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-yellow-500 opacity-75" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-yellow-500" />
           </span>
-          Powered by Gemini AI
+          Powered by Gemini AI · Roman Urdu Insights
         </span>
         <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-zinc-950 sm:text-4xl">
           Scan your electricity bill
         </h1>
         <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 sm:text-base">
-          Upload an image or take a photo of the front side of your electricity
-          bill. Gemini AI will read your charges, explain why your bill is high
-          or low, and suggest practical ways to reduce it.
+          Apne bijli ke bill ki front side upload karein ya camera se tasveer
+          lein. Gemini AI Roman Urdu mein samjhayega ke bill zyada ya kam kyun
+          aaya hai aur aap isay kaise kam kar sakte hain.
         </p>
       </div>
 
@@ -123,21 +230,33 @@ export default function BillScanner() {
         onReset={handleClear}
       />
 
+      {/* Compare Scanned Bill with Estimated Bill from /bill */}
+      {analysis?.isElectricityBill && (
+        <BillComparisonCard
+          estimatedBill={estimatedBill}
+          appliancesCount={savedAppliances.length}
+          isComparing={isComparing}
+          comparisonData={comparisonData}
+          compareError={compareError}
+          onCompare={handleCompare}
+        />
+      )}
+
       {/* Helpful Scanning Tips (shown before analysis) */}
       {!analysis && !isAnalyzing && (
         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {[
             {
               title: "Front side only",
-              text: "Capture the full front page showing units, payable amount, and tax breakdown.",
+              text: "Bill ki front side ki saaf photo lein jismein units, total amount aur taxes nazar aa rahe hon.",
             },
             {
               title: "Good lighting",
-              text: "Avoid strong shadows or glare so Gemini AI reads every number accurately.",
+              text: "Achi roshni mein photo lein aur glare ya shadow se bachein taake Gemini AI sahi readings parh sake.",
             },
             {
               title: "Private & secure",
-              text: "Your API key stays strictly on the server via .env and is never exposed to the browser.",
+              text: "Aapki GEMINI_API_KEY sirf server par .env file se use hoti hai — browser mein kabhi expose nahi hoti.",
             },
           ].map((tip) => (
             <div
