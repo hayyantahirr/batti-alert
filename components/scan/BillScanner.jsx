@@ -46,8 +46,19 @@ export default function BillScanner() {
     }
   }
 
+  // Keep saved Bill Estimator data synced when user returns to this tab or updates /bill
   useEffect(() => {
-    loadSavedEstimate();
+    const timer = window.setTimeout(loadSavedEstimate, 0);
+    function handleSync() {
+      loadSavedEstimate();
+    }
+    window.addEventListener("focus", handleSync);
+    window.addEventListener("storage", handleSync);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", handleSync);
+      window.removeEventListener("storage", handleSync);
+    };
   }, []);
 
   // Clean up object URLs to avoid memory leaks
@@ -192,7 +203,7 @@ export default function BillScanner() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-yellow-500 opacity-75" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-yellow-500" />
           </span>
-          Powered by Gemini AI · Roman Urdu Insights
+          Powered by Gemini AI · Roman Urdu
         </span>
         <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-zinc-950 sm:text-4xl">
           Scan your electricity bill

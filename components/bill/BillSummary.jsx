@@ -21,12 +21,27 @@ export default function BillSummary({
           .sort((a, b) => b.units - a.units)[0]
       : null;
 
-  const potentialMonthlySaving =
+  const savedUnits =
     topConsumer && topConsumer.hoursPerDay > 1
-      ? ((topConsumer.watts * topConsumer.quantity * 1 * topConsumer.daysPerMonth) /
-          1000) *
-        (breakdown.highestSlab?.rate || 0)
+      ? (topConsumer.watts * topConsumer.quantity * 1 * topConsumer.daysPerMonth) /
+        1000
       : 0;
+
+  // Approximate effective rate per unit including FC/FCA/QTA, 1.5% duty & 18% GST
+  const baseUnitRate = breakdown.highestSlab?.rate || 0;
+  const effectiveUnitRate =
+    baseUnitRate > 0
+      ? (baseUnitRate +
+          TARIFF_FEES.fcSurchargePerUnit +
+          TARIFF_FEES.fcaPerUnit +
+          TARIFF_FEES.qtaPerUnit) *
+          (1 + TARIFF_FEES.gstRate) +
+        baseUnitRate * TARIFF_FEES.electricityDutyRate
+      : 0;
+  const potentialMonthlySaving = savedUnits * effectiveUnitRate;
+
+  const closeToProtectedLimit =
+    isProtected && breakdown.totalUnits > 170 && breakdown.totalUnits <= 200;
 
   return (
     <aside className="space-y-5 lg:sticky lg:top-24">
@@ -234,10 +249,17 @@ export default function BillSummary({
       {topConsumer && (
         <div className="rounded-3xl border border-yellow-200 bg-yellow-50/80 p-5">
           <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-yellow-400 text-xs font-black text-zinc-950">
-              AI
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-950 text-yellow-400">
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+              </svg>
             </span>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-bold tracking-wide text-zinc-900 uppercase">
                 BattiAlert Smart Insight
               </p>
@@ -255,10 +277,17 @@ export default function BillSummary({
                     <strong className="text-zinc-950">
                       {formatPKR(potentialMonthlySaving)}
                     </strong>{" "}
-                    in base energy charges per month.
+                    per month (incl. surcharges &amp; GST).
                   </>
                 )}
               </p>
+              {closeToProtectedLimit && (
+                <p className="mt-2 rounded-xl border border-yellow-300 bg-yellow-100 px-3 py-1.5 text-[11px] font-semibold text-zinc-900">
+                  Heads up: You&apos;re only{" "}
+                  {(200 - breakdown.totalUnits).toFixed(1)} units away from
+                  losing Protected status!
+                </p>
+              )}
             </div>
           </div>
         </div>

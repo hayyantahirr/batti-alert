@@ -204,8 +204,19 @@ Return ONLY a valid JSON object matching this exact schema (no markdown fences):
       );
     }
 
+    const candidate = geminiData?.candidates?.[0];
+    if (candidate?.finishReason === "SAFETY") {
+      return NextResponse.json(
+        {
+          error:
+            "Gemini AI safety filter ne response block kar diya. Dobara try karein.",
+        },
+        { status: 422 }
+      );
+    }
+
     const textOutput =
-      geminiData?.candidates?.[0]?.content?.parts
+      candidate?.content?.parts
         ?.map((part) => part.text || "")
         .join("")
         .trim() || "";

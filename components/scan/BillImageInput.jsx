@@ -29,6 +29,13 @@ export default function BillImageInput({
   }
 
   useEffect(() => {
+    if (cameraActive && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+      videoRef.current.play().catch(() => {});
+    }
+  }, [cameraActive, facingMode]);
+
+  useEffect(() => {
     return () => stopCamera();
   }, []);
 
@@ -60,14 +67,6 @@ export default function BillImageInput({
       streamRef.current = stream;
       setFacingMode(nextFacing);
       setCameraActive(true);
-
-      // Attach stream once video element renders
-      requestAnimationFrame(() => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          videoRef.current.play().catch(() => {});
-        }
-      });
     } catch {
       setCameraError(
         "Camera access was denied or unavailable. You can upload an image or use your device camera picker below."

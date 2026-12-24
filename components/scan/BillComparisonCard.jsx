@@ -173,11 +173,18 @@ export default function BillComparisonCard({
           {/* Roman Urdu AI Explanation */}
           <div className="rounded-2xl border border-yellow-200 bg-white p-5">
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-yellow-400 text-xs font-black text-zinc-950">
-                AI
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-950 text-yellow-400">
+                <svg
+                  className="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+                </svg>
               </span>
-              <div>
-                <h4 className="text-sm font-extrabold text-zinc-950 sm:text-base">
+              <div className="min-w-0">
+                <h4 className="break-words text-sm font-extrabold text-zinc-950 sm:text-base">
                   {comparisonData.comparison.headline}
                 </h4>
                 <p className="mt-1.5 text-sm leading-relaxed text-zinc-700">

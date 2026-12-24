@@ -441,15 +441,22 @@ export default function ScheduleTimeline({
       </div>
 
       {/* AI Smart Tip */}
-      <div className="mt-7 flex items-start gap-3 rounded-2xl border border-yellow-200 bg-yellow-100/70 p-4">
-        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-yellow-400 text-xs font-black text-zinc-950">
-          AI
+      <div className="mt-7 flex items-start gap-3 rounded-2xl border border-yellow-200 bg-yellow-50/80 p-4">
+        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-950 text-yellow-400">
+          <svg
+            className="h-4 w-4"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+          </svg>
         </span>
-        <div>
+        <div className="min-w-0">
           <p className="text-xs font-bold tracking-wide text-zinc-900 uppercase">
             BattiAlert Smart Suggestion
           </p>
-          <p className="mt-0.5 text-sm leading-relaxed text-zinc-800">
+          <p className="mt-0.5 text-sm leading-relaxed text-zinc-700">
             {schedule.aiTip}
           </p>
         </div>

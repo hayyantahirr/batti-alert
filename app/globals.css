@@ -11,26 +11,40 @@ html {
 
 body {
   background-color: #ffffff;
-  color: #18181b;
+  color: #09090b;
+  overflow-x: hidden;
 }
 
-/* Custom Batti Alert animations */
+/* Subtle dot/grid background utility for cohesive BattiAlert surfaces */
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(250, 204, 21, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(250, 204, 21, 0.14) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.bg-dot-pattern {
+  background-image: radial-gradient(rgba(234, 179, 8, 0.28) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Custom BattiAlert animations */
 @keyframes float-slow {
   0%, 100% {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-10px);
+    transform: translateY(-9px);
   }
 }
 
 @keyframes pulse-ring {
   0% {
     transform: scale(0.85);
-    opacity: 0.7;
+    opacity: 0.72;
   }
   100% {
-    transform: scale(2.1);
+    transform: scale(2.15);
     opacity: 0;
   }
 }
@@ -40,10 +54,10 @@ body {
     top: 8%;
     opacity: 0;
   }
-  15% {
+  12% {
     opacity: 1;
   }
-  85% {
+  88% {
     opacity: 1;
   }
   100% {
@@ -66,7 +80,7 @@ body {
     transform: scaleY(1);
   }
   50% {
-    transform: scaleY(0.72);
+    transform: scaleY(0.7);
   }
 }
 
@@ -88,6 +102,17 @@ body {
   }
 }
 
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .animate-float-slow {
   animation: float-slow 5s ease-in-out infinite;
 }
@@ -97,11 +122,15 @@ body {
 }
 
 .animate-scan-line {
-  animation: scan-line 2.6s ease-in-out infinite;
+  animation: scan-line 2.5s ease-in-out infinite;
 }
 
 .animate-marquee {
-  animation: marquee 26s linear infinite;
+  animation: marquee 30s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
 }
 
 .animate-bar-pulse {
@@ -119,14 +148,22 @@ body {
   animation: glow-bolt 2.8s ease-in-out infinite;
 }
 
+.animate-slide-down {
+  animation: slide-down 0.22s ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .animate-float-slow,
   .animate-pulse-ring,
   .animate-scan-line,
   .animate-marquee,
   .animate-bar-pulse,
   .animate-progress-shimmer,
-  .animate-glow-bolt {
+  .animate-glow-bolt,
+  .animate-slide-down {
     animation: none;
   }
 }

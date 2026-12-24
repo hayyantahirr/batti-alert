@@ -1,34 +1,41 @@
 import Link from "next/link";
 import Reveal from "./Reveal";
+import { KARACHI_AREAS } from "@/dataset/schedule/area";
+import {
+  DEFAULT_APPLIANCES,
+  PROTECTED_SLABS,
+  TARIFF_FEES,
+  UNPROTECTED_SLABS,
+} from "@/dataset/bill/appliances";
 
-const BAR_HEIGHTS = [38, 55, 46, 78, 62, 92, 68];
+const BAR_HEIGHTS = [32, 46, 58, 68, 76, 86, 96];
 
 export default function FeaturesSection() {
   return (
-    <section className="bg-yellow-50/40 py-20 sm:py-24">
+    <section className="bg-yellow-50/45 py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">
-            <span className="inline-block rounded-full bg-yellow-200/80 px-3.5 py-1 text-xs font-bold tracking-wide text-zinc-900 uppercase">
-              Why BattiAlert
+            <span className="inline-block rounded-full border border-yellow-300 bg-yellow-100 px-3.5 py-1 text-xs font-bold tracking-wide text-zinc-900 uppercase">
+              Core Platform Features
             </span>
             <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-zinc-950 sm:text-4xl">
-              Everything you need to stay powered and save smartly
+              Built around real Karachi outages &amp; Tariff A-1 billing
             </h2>
             <p className="mt-3 text-base text-zinc-600">
-              Built to alert you before the lights go out and powered by AI to
-              turn confusing electricity bills into clear, smart choices.
+              Every tool in BattiAlert shares one goal — helping you plan around
+              power cuts and understand every rupee on your electricity bill.
             </p>
           </div>
         </Reveal>
 
         <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2">
-          {/* Card 1: Load Shedding Alerts */}
+          {/* Card 1: Karachi Schedule & Countdown */}
           <Reveal delay={60}>
-            <div className="group flex h-full flex-col justify-between rounded-3xl border border-yellow-200 bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:border-yellow-400 hover:shadow-lg hover:shadow-yellow-200/40">
+            <div className="group flex h-full flex-col justify-between rounded-3xl border border-yellow-200 bg-white p-7 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-yellow-400 hover:shadow-lg hover:shadow-yellow-200/40">
               <div>
                 <div className="flex items-center justify-between">
-                  <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-yellow-400 text-zinc-950">
+                  <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-950 text-yellow-400">
                     <span
                       aria-hidden="true"
                       className="absolute inset-0 animate-pulse-ring rounded-2xl border-2 border-yellow-400"
@@ -43,44 +50,56 @@ export default function FeaturesSection() {
                       strokeLinejoin="round"
                       aria-hidden="true"
                     >
-                      <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                      <path d="M13.73 21a2 2 0 01-3.46 0" />
+                      <rect x="3" y="4" width="18" height="18" rx="2" />
+                      <path d="M16 2v4M8 2v4M3 10h18" />
                     </svg>
                   </div>
-                  <span className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-zinc-800">
-                    Schedule
+                  <span className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-bold text-zinc-900">
+                    {KARACHI_AREAS.length} Areas
                   </span>
                 </div>
 
-                <h3 className="mt-5 text-xl font-bold text-zinc-950">
-                  Upcoming Load Shedding Alerts
+                <h3 className="mt-5 text-xl font-extrabold text-zinc-950">
+                  Karachi Schedule, Countdown &amp; Calendar
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-                  Get notified ahead of scheduled power cuts so you can charge
-                  devices, wrap up work, and plan your routine with zero
-                  surprises.
+                  Search {KARACHI_AREAS.length} Karachi areas (North Nazimabad,
+                  Gulshan-e-Iqbal, Jauhar, FB Area, PECHS, Clifton, DHA &amp;
+                  more). Pick any date within 7 days, view the shaded Day/Night
+                  24-hour timeline, watch the live countdown, and export to
+                  Google Calendar.
                 </p>
 
-                {/* Animated Schedule Preview */}
-                <div className="mt-6 space-y-2.5 rounded-2xl border border-yellow-100 bg-yellow-50/60 p-4">
-                  <div className="flex items-center justify-between text-xs font-semibold text-zinc-800">
-                    <span className="flex items-center gap-2">
-                      <span className="h-2 w-2 animate-ping rounded-full bg-yellow-500" />
-                      Next Outage Window
-                    </span>
-                    <span className="rounded-md bg-white px-2 py-0.5 text-zinc-900 shadow-2xs">
-                      45 min left
+                {/* Real Day/Night Mini Timeline Preview */}
+                <div className="mt-6 rounded-2xl border border-yellow-200 bg-yellow-50/50 p-4">
+                  <div className="mb-2 flex items-center justify-between text-[11px] font-bold text-zinc-700">
+                    <span>Sample: 2–4 PM &amp; 9–11 PM</span>
+                    <span className="rounded-full bg-zinc-950 px-2 py-0.5 text-[10px] text-yellow-400">
+                      Live Countdown
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-yellow-200/70">
-                    <div className="animate-progress-shimmer h-full w-3/4 rounded-full" />
+                  <div className="relative flex h-6 w-full overflow-hidden rounded-lg border border-zinc-200 bg-white">
+                    <div className="h-full w-1/4 bg-slate-200/70" />
+                    <div className="relative h-full w-1/2 bg-white">
+                      <div className="absolute bottom-1 top-1 left-[66%] w-[16%] rounded bg-yellow-400 ring-1 ring-yellow-500/40" />
+                    </div>
+                    <div className="relative h-full w-1/4 bg-slate-200/70">
+                      <div className="absolute bottom-1 top-1 left-[50%] w-[33%] rounded bg-zinc-950" />
+                    </div>
+                  </div>
+                  <div className="mt-1.5 flex justify-between text-[10px] font-semibold text-zinc-500">
+                    <span>12 AM</span>
+                    <span>6 AM</span>
+                    <span>12 PM</span>
+                    <span>6 PM</span>
+                    <span>12 AM</span>
                   </div>
                 </div>
               </div>
 
               <Link
                 href="/schedule"
-                className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-zinc-950 transition-colors group-hover:text-yellow-600"
+                className="mt-6 inline-flex items-center gap-1.5 text-sm font-extrabold text-zinc-950 transition-colors group-hover:text-yellow-600"
               >
                 Open Schedule
                 <span aria-hidden="true">→</span>
@@ -88,9 +107,9 @@ export default function FeaturesSection() {
             </div>
           </Reveal>
 
-          {/* Card 2: AI Billing Patterns */}
+          {/* Card 2: Real Tariff A-1 Bill Estimator */}
           <Reveal delay={120}>
-            <div className="group flex h-full flex-col justify-between rounded-3xl border border-yellow-200 bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:border-yellow-400 hover:shadow-lg hover:shadow-yellow-200/40">
+            <div className="group flex h-full flex-col justify-between rounded-3xl border border-yellow-200 bg-white p-7 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-yellow-400 hover:shadow-lg hover:shadow-yellow-200/40">
               <div>
                 <div className="flex items-center justify-between">
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-yellow-400 text-zinc-950">
@@ -108,50 +127,66 @@ export default function FeaturesSection() {
                       <path d="M7 14l4-4 4 3 5-6" />
                     </svg>
                   </div>
-                  <span className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-zinc-800">
-                    AI Powered
+                  <span className="rounded-full bg-zinc-950 px-3 py-1 text-xs font-bold text-yellow-400">
+                    Tariff A-1
                   </span>
                 </div>
 
-                <h3 className="mt-5 text-xl font-bold text-zinc-950">
-                  Identify Billing Patterns
+                <h3 className="mt-5 text-xl font-extrabold text-zinc-950">
+                  Real Slab &amp; Tax Bill Estimator
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-                  Our AI reads your electricity usage trends to highlight peak
-                  consumption periods, unexpected spikes, and recurring monthly
-                  patterns.
+                  Choose from {DEFAULT_APPLIANCES.length} preset appliances or
+                  add custom ones with your own watts, quantity, hours/day, and
+                  days/month. Calculates Protected (Rs.{" "}
+                  {PROTECTED_SLABS[0].rate}–{PROTECTED_SLABS[1].rate}) and
+                  Unprotected (Rs. {UNPROTECTED_SLABS[0].rate}–
+                  {UNPROTECTED_SLABS[UNPROTECTED_SLABS.length - 1].rate}) slabs
+                  with full taxes.
                 </p>
 
-                {/* Animated Mini Bar Chart */}
-                <div className="mt-6 flex h-24 items-end gap-2.5 rounded-2xl border border-yellow-100 bg-yellow-50/60 px-4 pb-3 pt-5">
-                  {BAR_HEIGHTS.map((height, idx) => (
-                    <div
-                      key={idx}
-                      style={{
-                        height: `${height}%`,
-                        animationDelay: `${idx * 180}ms`,
-                      }}
-                      className={`animate-bar-pulse flex-1 rounded-t-lg ${
-                        idx === 5 ? "bg-yellow-500" : "bg-yellow-300"
-                      }`}
-                    />
-                  ))}
+                {/* Animated Slab Chart */}
+                <div className="mt-6 rounded-2xl border border-yellow-200 bg-yellow-50/50 px-4 pb-3 pt-4">
+                  <div className="flex h-16 items-end gap-2">
+                    {BAR_HEIGHTS.map((height, idx) => (
+                      <div
+                        key={idx}
+                        style={{
+                          height: `${height}%`,
+                          animationDelay: `${idx * 160}ms`,
+                        }}
+                        className={`animate-bar-pulse flex-1 rounded-t-md ${
+                          idx >= 5
+                            ? "bg-zinc-950"
+                            : idx >= 3
+                            ? "bg-yellow-500"
+                            : "bg-yellow-300"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <p className="mt-2 text-[10px] font-bold text-zinc-600">
+                    Includes FC Rs. {TARIFF_FEES.fcSurchargePerUnit}/u · FCA Rs.{" "}
+                    {TARIFF_FEES.fcaPerUnit}/u · QTA Rs.{" "}
+                    {TARIFF_FEES.qtaPerUnit}/u · 1.5% Duty · 18% GST · Rs.{" "}
+                    {TARIFF_FEES.tvFee} TV Fee
+                  </p>
                 </div>
               </div>
 
               <Link
                 href="/bill"
-                className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-zinc-950 transition-colors group-hover:text-yellow-600"
+                className="mt-6 inline-flex items-center gap-1.5 text-sm font-extrabold text-zinc-950 transition-colors group-hover:text-yellow-600"
               >
-                Explore Bill Insights
+                Open Bill Estimator
                 <span aria-hidden="true">→</span>
               </Link>
             </div>
           </Reveal>
 
-          {/* Card 3: Smart Bill Scan */}
+          {/* Card 3: Gemini AI Bill Scanner */}
           <Reveal delay={180}>
-            <div className="group flex h-full flex-col justify-between rounded-3xl border border-yellow-200 bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:border-yellow-400 hover:shadow-lg hover:shadow-yellow-200/40">
+            <div className="group flex h-full flex-col justify-between rounded-3xl border border-yellow-200 bg-white p-7 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-yellow-400 hover:shadow-lg hover:shadow-yellow-200/40">
               <div>
                 <div className="flex items-center justify-between">
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-yellow-400 text-zinc-950">
@@ -169,38 +204,42 @@ export default function FeaturesSection() {
                       <path d="M7 12h10" />
                     </svg>
                   </div>
-                  <span className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-zinc-800">
-                    Scan
+                  <span className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-bold text-zinc-900">
+                    Gemini AI
                   </span>
                 </div>
 
-                <h3 className="mt-5 text-xl font-bold text-zinc-950">
-                  Quick Bill Scanning
+                <h3 className="mt-5 text-xl font-extrabold text-zinc-950">
+                  Bill Scanning in Roman Urdu
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-                  Simply scan your electricity bill and let BattiAlert extract
-                  units, tariffs, and charges automatically — ready for instant
-                  AI breakdown.
+                  Upload or capture the front side of your electricity bill
+                  using your camera. Gemini AI reads units, dues, taxes, and
+                  adjustments securely server-side — then explains why your bill
+                  is high or low in easy Roman Urdu.
                 </p>
 
                 {/* Animated Laser Scan Preview */}
                 <div className="relative mt-6 h-24 overflow-hidden rounded-2xl border border-yellow-200 bg-white p-4">
                   <div className="space-y-2.5">
-                    <div className="h-2.5 w-1/3 rounded-full bg-zinc-200" />
+                    <div className="flex items-center justify-between">
+                      <div className="h-2.5 w-1/3 rounded-full bg-zinc-200" />
+                      <div className="h-2.5 w-16 rounded-full bg-yellow-300" />
+                    </div>
                     <div className="h-2 w-2/3 rounded-full bg-zinc-100" />
                     <div className="h-2 w-1/2 rounded-full bg-zinc-100" />
                     <div className="h-2 w-3/4 rounded-full bg-yellow-200/80" />
                   </div>
                   <div
                     aria-hidden="true"
-                    className="animate-scan-line absolute left-2 right-2 h-0.5 rounded-full bg-yellow-400 shadow-[0_0_12px_3px_rgba(250,204,21,0.65)]"
+                    className="animate-scan-line absolute left-2 right-2 h-0.5 rounded-full bg-yellow-400 shadow-[0_0_12px_3px_rgba(250,204,21,0.7)]"
                   />
                 </div>
               </div>
 
               <Link
                 href="/scan"
-                className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-zinc-950 transition-colors group-hover:text-yellow-600"
+                className="mt-6 inline-flex items-center gap-1.5 text-sm font-extrabold text-zinc-950 transition-colors group-hover:text-yellow-600"
               >
                 Scan Your Bill
                 <span aria-hidden="true">→</span>
@@ -208,12 +247,12 @@ export default function FeaturesSection() {
             </div>
           </Reveal>
 
-          {/* Card 4: Smart Choices */}
+          {/* Card 4: Estimated vs Actual Comparison */}
           <Reveal delay={240}>
-            <div className="group flex h-full flex-col justify-between rounded-3xl border border-yellow-200 bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:border-yellow-400 hover:shadow-lg hover:shadow-yellow-200/40">
+            <div className="group flex h-full flex-col justify-between rounded-3xl border border-yellow-200 bg-white p-7 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-yellow-400 hover:shadow-lg hover:shadow-yellow-200/40">
               <div>
                 <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-yellow-400 text-zinc-950">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-950 text-yellow-400">
                     <svg
                       className="h-6 w-6"
                       viewBox="0 0 24 24"
@@ -224,35 +263,36 @@ export default function FeaturesSection() {
                       strokeLinejoin="round"
                       aria-hidden="true"
                     >
-                      <path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7c.6.5 1 1.2 1 2v.3h6v-.3c0-.8.4-1.5 1-2A7 7 0 0012 2z" />
+                      <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
                     </svg>
                   </div>
-                  <span className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-zinc-800">
-                    AI Advisor
+                  <span className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-bold text-zinc-900">
+                    AI Compare
                   </span>
                 </div>
 
-                <h3 className="mt-5 text-xl font-bold text-zinc-950">
-                  Make Smarter Energy Choices
+                <h3 className="mt-5 text-xl font-extrabold text-zinc-950">
+                  Compare Estimated vs Actual Bill
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-                  Combine upcoming load-shedding schedules with your billing
-                  history to get clear, practical recommendations tailored to
-                  your usage.
+                  Pull your saved estimate and appliance list directly from the
+                  Bill page into Scan. Gemini AI spots unit differences, slab
+                  jumps, or extra charges and gives actionable Roman Urdu steps
+                  to cut costs.
                 </p>
 
-                {/* Animated Recommendation List */}
-                <div className="mt-6 space-y-2 rounded-2xl border border-yellow-100 bg-yellow-50/60 p-4">
+                {/* Comparison Checklist */}
+                <div className="mt-6 space-y-2 rounded-2xl border border-yellow-200 bg-yellow-50/50 p-4">
                   {[
-                    "Run heavy appliances off-peak",
-                    "Prepare backups before outage window",
-                    "Spot hidden billing slab jumps early",
+                    "Auto-loads saved bill & appliances from localStorage",
+                    "Shows PKR & kWh difference side-by-side",
+                    "Protected vs Unprotected & ATL Filer toggles",
                   ].map((tip) => (
                     <div
                       key={tip}
                       className="flex items-center gap-2.5 text-xs font-semibold text-zinc-800"
                     >
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-yellow-400 text-zinc-950">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-yellow-400 text-[10px] font-black text-zinc-950">
                         ✓
                       </span>
                       <span>{tip}</span>
@@ -262,10 +302,10 @@ export default function FeaturesSection() {
               </div>
 
               <Link
-                href="/bill"
-                className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-zinc-950 transition-colors group-hover:text-yellow-600"
+                href="/scan"
+                className="mt-6 inline-flex items-center gap-1.5 text-sm font-extrabold text-zinc-950 transition-colors group-hover:text-yellow-600"
               >
-                See AI Recommendations
+                Try Bill Comparison
                 <span aria-hidden="true">→</span>
               </Link>
             </div>

@@ -235,8 +235,19 @@ export async function POST(request) {
       );
     }
 
+    const candidate = geminiData?.candidates?.[0];
+    if (candidate?.finishReason === "SAFETY") {
+      return NextResponse.json(
+        {
+          error:
+            "Gemini AI safety filter ne yeh image block kar di. Please bill ki clear, saaf photo upload karein.",
+        },
+        { status: 422 }
+      );
+    }
+
     const textOutput =
-      geminiData?.candidates?.[0]?.content?.parts
+      candidate?.content?.parts
         ?.map((part) => part.text || "")
         .join("")
         .trim() || "";
