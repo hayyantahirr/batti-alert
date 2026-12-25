@@ -265,10 +265,7 @@ export default function BillScanner() {
               title: "Good lighting",
               text: "Achi roshni mein photo lein aur glare ya shadow se bachein taake Gemini AI sahi readings parh sake.",
             },
-            {
-              title: "Private & secure",
-              text: "Aapki GEMINI_API_KEY sirf server par .env file se use hoti hai — browser mein kabhi expose nahi hoti.",
-            },
+           
           ].map((tip) => (
             <div
               key={tip.title}
